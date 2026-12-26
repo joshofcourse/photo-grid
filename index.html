@@ -85,8 +85,14 @@ footer .btn{flex:1}footer .go{flex:2}
  #grab{display:none}
  #panel{flex:1;height:auto!important;max-height:none;padding-top:20px}
 }
+/* opened from the iPhone Home Screen: iOS blurs about 30px below the status bar, and the home indicator sits over the last 34px */
+.homeapp nav{padding-top:calc(env(safe-area-inset-top,0px) + 34px)}
+.homeapp nav button{min-height:44px}
+.homeapp footer{padding-bottom:max(34px,env(safe-area-inset-bottom,0px))}
+.homeapp footer .btn{min-height:44px}
 @media(prefers-reduced-motion:reduce){#panel.slide{transition:none}}
 </style>
+<script>if(navigator.standalone)document.documentElement.classList.add("homeapp")</script>
 </head>
 <body>
 <div id="app">
@@ -220,9 +226,7 @@ function draw(){
  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);
  const R=phone()?18:24,pad=phone()?10:16,aw=r.width-R-pad*2,ah=Math.max(40,r.height-cover-R-pad*2);
- let uw=S.w,uh=S.h;                               // room to keep the whole photo in view wherever it is dragged
- if(step===1){const [a,b]=dims(),q=Math.max(S.w/a,S.h/b);uw=2*a*q-S.w;uh=2*b*q-S.h}
- const s=Math.min(aw/uw,ah/uh),w=S.w*s,h=S.h*s;
+ const s=Math.min(aw/S.w,ah/S.h),w=S.w*s,h=S.h*s;   // from width and height only: rotating or zooming the photo never resizes the frame
  const b=box={x:R+pad+(aw-w)/2,y:R+pad+(ah-h)/2,w,h};
  if(step===1){c.save();c.globalAlpha=.28;c.translate(b.x,b.y);photo(c,prev,w,h);c.restore()}
  c.save();c.translate(b.x,b.y);c.beginPath();c.rect(0,0,w,h);c.clip();photo(c,prev,w,h);
