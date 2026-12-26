@@ -92,7 +92,11 @@ footer .btn{flex:1}footer .go{flex:2}
 .homeapp footer .btn{min-height:44px}
 @media(prefers-reduced-motion:reduce){#panel.slide{transition:none}}
 </style>
-<script>if(navigator.standalone)document.documentElement.classList.add("homeapp")</script>
+<script>
+// opened from the iPhone Home Screen? (the last test: an iPhone page this tall has no browser bars around it)
+{const ios=/iPhone|iPod/.test(navigator.userAgent),app=()=>navigator.standalone===true||ios&&(matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||innerHeight>innerWidth&&screen.height-innerHeight<80);
+ const mark=()=>{if(app())document.documentElement.classList.add('homeapp')};mark();addEventListener('load',mark)}
+</script>
 </head>
 <body>
 <div id="app">
@@ -390,6 +394,14 @@ $('back').onclick=()=>go(step?step-1:1);
 $('next').onclick=()=>step===0?$('file').click():step===3?saveFile():go(step+1);
 const ro=new ResizeObserver(measure);ro.observe(stage);ro.observe($('sheet'));
 document.fonts?.ready.then(redraw);
+// phones keep old copies of the page: on opening or returning, load a newer version if there is one, but never while a photo is in use
+async function fresh(){
+ if(img||document.hidden||!location.protocol.startsWith('http'))return;
+ try{const r=await fetch(location.href,{cache:'no-cache'}),m=r.ok&&r.headers.get('last-modified');
+  if(!m||img||Date.parse(m)-Date.parse(document.lastModified)<2000||sessionStorage.getItem('photo-grid-fresh')===m)return;
+  sessionStorage.setItem('photo-grid-fresh',m);location.reload()}catch{}
+}
+addEventListener('visibilitychange',fresh);fresh();
 go(0);
 }
 </script>
