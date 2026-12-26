@@ -194,22 +194,21 @@ function grid(c,W,H,minpx,labels){
  }
  c.restore();
 }
-function rulers(c,b,e,R){
+function rulers(c,b,R){                           // always attached to the frame, never to the photo inside it
  const m=R/24,u=PER[S.unit],k=b.w/(S.w*u);          // px per displayed unit
  const major=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(m=>m*k>=30)||5000;
  const div=(S.unit==='in'&&major===1?[8,4,2,1]:[10,5,2,1]).find(d=>major/d*k>=4);
- c.save();c.fillStyle='#98989d';c.fillRect(e.x-R,e.y-R,e.r-e.x+R,R);c.fillRect(e.x-R,e.y,R,e.b-e.y);
- c.fillStyle='#fff';c.fillRect(b.x,e.y-R,b.w,R);c.fillRect(e.x-R,b.y,R,b.h);c.fillRect(e.x-R,e.y-R,R,R);
+ c.save();c.fillStyle='#fff';c.fillRect(b.x-R,b.y-R,b.w+R,R);c.fillRect(b.x-R,b.y,R,b.h);
  c.fillStyle=c.strokeStyle='#1d1d1f';c.lineWidth=1;c.font=`500 ${Math.max(9,11*m)}px Barlow,system-ui,sans-serif`;c.beginPath();
  const run=(len,vert)=>{for(let i=0;i*major/div<=len+1e-6;i++){
   const big=i%div===0,p=i*major/div*k,l=big?R:(i%div===div/2?8:5)*m;
-  if(vert){c.moveTo(e.x-l,b.y+p);c.lineTo(e.x,b.y+p)}else{c.moveTo(b.x+p,e.y-l);c.lineTo(b.x+p,e.y)}
+  if(vert){c.moveTo(b.x-l,b.y+p);c.lineTo(b.x,b.y+p)}else{c.moveTo(b.x+p,b.y-l);c.lineTo(b.x+p,b.y)}
   if(big&&i&&p+20<len*k+1){const s=String(i/div*major);
    c.textBaseline='top';
-   if(vert){c.save();c.translate(e.x-R+1,b.y+p-3);c.rotate(-Math.PI/2);c.textAlign='left';c.fillText(s,0,0);c.restore()}
-   else{c.textAlign='left';c.fillText(s,b.x+p+3,e.y-R+1)}}
+   if(vert){c.save();c.translate(b.x-R+1,b.y+p-3);c.rotate(-Math.PI/2);c.textAlign='left';c.fillText(s,0,0);c.restore()}
+   else{c.textAlign='left';c.fillText(s,b.x+p+3,b.y-R+1)}}
  }};
- run(S.w*u,false);run(S.h*u,true);c.stroke();c.textAlign='center';c.textBaseline='middle';c.fillText(S.unit,e.x-R/2,e.y-R/2);c.restore();
+ run(S.w*u,false);run(S.h*u,true);c.stroke();c.textAlign='center';c.textBaseline='middle';c.fillText(S.unit,b.x-R/2,b.y-R/2);c.restore();
 }
 let cover=0;                                      // how much of the stage the sheet hides
 const phone=()=>innerWidth<760;
@@ -224,13 +223,11 @@ function draw(){
  let uw=S.w,uh=S.h;                               // room to keep the whole photo in view wherever it is dragged
  if(step===1){const [a,b]=dims(),q=Math.max(S.w/a,S.h/b);uw=2*a*q-S.w;uh=2*b*q-S.h}
  const s=Math.min(aw/uw,ah/uh),w=S.w*s,h=S.h*s;
- const b=box={x:R+pad+(aw-w)/2,y:R+pad+(ah-h)/2,w,h},e={x:b.x,y:b.y,r:b.x+w,b:b.y+h};
- if(step===1){const [pa,pb]=dims(),q=scaleFor(w,h),x=b.x+w/2-V.cx*pa*q,y=b.y+h/2-V.cy*pb*q;
-  e.x=clamp(x,R,b.x);e.y=clamp(y,R,b.y);e.r=clamp(x+pa*q,e.r,Math.max(e.r,r.width));e.b=clamp(y+pb*q,e.b,Math.max(e.b,r.height))}
+ const b=box={x:R+pad+(aw-w)/2,y:R+pad+(ah-h)/2,w,h};
  if(step===1){c.save();c.globalAlpha=.28;c.translate(b.x,b.y);photo(c,prev,w,h);c.restore()}
  c.save();c.translate(b.x,b.y);c.beginPath();c.rect(0,0,w,h);c.clip();photo(c,prev,w,h);
  if(step===2)grid(c,w,h,.6);
- c.restore();rulers(c,b,e,R);
+ c.restore();rulers(c,b,R);
 }
 let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
 
